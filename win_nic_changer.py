@@ -1,85 +1,81 @@
 import subprocess
 
+print("=== Windows NIC Settings Changer ===\n")
+subprocess.run(["netsh", "interface", "show", "interface"], check=False)
 
-def run_netsh(args):
-    result = subprocess.run(["netsh", *args], check=False, capture_output=True, text=True)
-    if result.stdout.strip():
-        print(result.stdout.strip())
-    if result.returncode != 0 and result.stderr.strip():
-        print("Error:", result.stderr.strip())
-    return result.returncode == 0
+nic = ""
+while not nic:
+    nic = input("Enter network adapter name (e.g. Ethernet): ").strip()
 
+mode = ""
+while mode not in ("dhcp", "static"):
+    mode = input("Choose mode (dhcp / static): ").strip().lower()
 
-def main():
-    print("=== Windows NIC Settings Changer ===\n")
-    print("Available network adapters:")
-    run_netsh(["interface", "show", "interface"])
+if mode == "dhcp":
+    print(f"\nSwitching '{nic}' to DHCP...")
+    subprocess.run(
+        ["netsh", "interface", "ipv4", "set", "address", f"name={nic}", "source=dhcp"],
+        check=False,
+    )
+    subprocess.run(
+        ["netsh", "interface", "ipv4", "set", "dnsservers", f"name={nic}", "source=dhcp"],
+        check=False,
+    )
+else:
+    ip = ""
+    while not ip:
+        ip = input("IPv4 address (e.g. 192.168.1.50): ").strip()
 
-    nic = ""
-    while not nic:
-        nic = input("\nEnter network adapter name (e.g. Ethernet): ").strip()
+    mask = input("Subnet mask [255.255.255.0]: ").strip() or "255.255.255.0"
+    gateway = input("Default gateway (leave empty to skip): ").strip()
+    dns1 = input("Primary DNS (e.g. 1.1.1.1, leave empty to skip): ").strip()
+    dns2 = input("Secondary DNS (e.g. 8.8.8.8, leave empty to skip): ").strip()
 
-    mode = ""
-    while mode not in ("dhcp", "static"):
-        mode = input("Choose mode (dhcp / static): ").strip().lower()
+    print(f"\nApplying static IP settings to '{nic}'...")
+    cmd = [
+        "netsh",
+        "interface",
+        "ipv4",
+        "set",
+        "address",
+        f"name={nic}",
+        "source=static",
+        f"address={ip}",
+        f"mask={mask}",
+    ]
+    if gateway:
+        cmd.append(f"gateway={gateway}")
+    subprocess.run(cmd, check=False)
 
-    if mode == "dhcp":
-        print(f"\nSwitching '{nic}' to DHCP...")
-        run_netsh(["interface", "ipv4", "set", "address", f"name={nic}", "source=dhcp"])
-        run_netsh(["interface", "ipv4", "set", "dnsservers", f"name={nic}", "source=dhcp"])
-    else:
-        ip = ""
-        while not ip:
-            ip = input("IPv4 address (e.g. 192.168.1.50): ").strip()
-        mask = input("Subnet mask [255.255.255.0]: ").strip() or "255.255.255.0"
-        gateway = input("Default gateway (leave empty to skip): ").strip()
-        dns1 = input("Primary DNS (e.g. 1.1.1.1, leave empty to skip): ").strip()
-        dns2 = input("Secondary DNS (e.g. 8.8.8.8, leave empty to skip): ").strip()
-
-        print(f"\nApplying static IP settings to '{nic}'...")
-        addr_cmd = [
-            "interface",
-            "ipv4",
-            "set",
-            "address",
-            f"name={nic}",
-            "source=static",
-            f"address={ip}",
-            f"mask={mask}",
-        ]
-        if gateway:
-            addr_cmd.append(f"gateway={gateway}")
-        run_netsh(addr_cmd)
-
-        if dns1:
-            run_netsh(
+    if dns1:
+        subprocess.run(
+            [
+                "netsh",
+                "interface",
+                "ipv4",
+                "set",
+                "dnsservers",
+                f"name={nic}",
+                "source=static",
+                f"address={dns1}",
+                "primary",
+            ],
+            check=False,
+        )
+        if dns2:
+            subprocess.run(
                 [
+                    "netsh",
                     "interface",
                     "ipv4",
-                    "set",
+                    "add",
                     "dnsservers",
                     f"name={nic}",
-                    "source=static",
-                    f"address={dns1}",
-                    "primary",
-                ]
+                    f"address={dns2}",
+                    "index=2",
+                ],
+                check=False,
             )
-            if dns2:
-                run_netsh(
-                    [
-                        "interface",
-                        "ipv4",
-                        "add",
-                        "dnsservers",
-                        f"name={nic}",
-                        f"address={dns2}",
-                        "index=2",
-                    ]
-                )
 
-    print(f"\nUpdated configuration for '{nic}':")
-    run_netsh(["interface", "ipv4", "show", "config", f"name={nic}"])
-
-
-if __name__ == "__main__":
-    main()
+print(f"\nUpdated configuration for '{nic}':")
+subprocess.run(["netsh", "interface", "ipv4", "show", "config", f"name={nic}"], check=False)

@@ -2,8 +2,6 @@
 
 A simple Python script that changes Windows network settings (**Automatic / DHCP** or **Manual / Static IP & DNS**) from one text window—without digging through buried Windows Control Panel menus.
 
-Designed to be easy enough to walk a non-technical family member through over the phone.
-
 ---
 
 ## Step-by-Step Guide (No IT Experience Needed)
@@ -97,4 +95,4 @@ When it finishes, it automatically prints your new network configuration so you 
 - **Internet stopped working after entering a static IP?**
   Run `python win_nic_changer.py` again, type the same adapter name (e.g. `Ethernet` or `Wi-Fi`), and type **`dhcp`**. That immediately resets everything back to automatic.
 - **Getting "Access is denied" or "The requested operation requires elevation"?**
-  You need Administrator rights to change network settings. Close the window and repeat **Step 1** using **Run as administrator**. *(On locked-down school/work accounts without admin permissions, test inside a Windows VM with Administrator rights.)*
+  You need Administrator rights to change network settings. Close the window and repeat **Step 1** using **Run as administrator**.
