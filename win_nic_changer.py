@@ -27,25 +27,30 @@ else:
         ip = input("IPv4 address (e.g. 192.168.1.50): ").strip()
 
     mask = input("Subnet mask [255.255.255.0]: ").strip() or "255.255.255.0"
-    gateway = input("Default gateway (leave empty to skip): ").strip()
+
+    gateway = ""
+    while not gateway:
+        gateway = input("Default gateway (e.g. 192.168.1.1): ").strip()
+
     dns1 = input("Primary DNS (e.g. 1.1.1.1, leave empty to skip): ").strip()
     dns2 = input("Secondary DNS (e.g. 8.8.8.8, leave empty to skip): ").strip()
 
     print(f"\nApplying static IP settings to '{nic}'...")
-    cmd = [
-        "netsh",
-        "interface",
-        "ipv4",
-        "set",
-        "address",
-        f"name={nic}",
-        "source=static",
-        f"address={ip}",
-        f"mask={mask}",
-    ]
-    if gateway:
-        cmd.append(f"gateway={gateway}")
-    subprocess.run(cmd, check=False)
+    subprocess.run(
+        [
+            "netsh",
+            "interface",
+            "ipv4",
+            "set",
+            "address",
+            f"name={nic}",
+            "source=static",
+            f"address={ip}",
+            f"mask={mask}",
+            f"gateway={gateway}",
+        ],
+        check=False,
+    )
 
     if dns1:
         subprocess.run(

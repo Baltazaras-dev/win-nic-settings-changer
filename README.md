@@ -82,7 +82,7 @@ Type `static` and press **Enter**, then fill in the numbers one by one:
 | :--- | :--- | :--- |
 | `IPv4 address` | The IP address given to you | `192.168.1.50` |
 | `Subnet mask [255.255.255.0]` | Just press **Enter** for the default, or type the mask given to you | `255.255.255.0` |
-| `Default gateway` | Your router's IP address *(or press **Enter** to skip)* | `192.168.1.1` |
+| `Default gateway` | Your router's IP address | `192.168.1.1` |
 | `Primary DNS` | Main DNS server *(or press **Enter** to keep current)* | `1.1.1.1` |
 | `Secondary DNS` | Backup DNS server *(or press **Enter** to skip)* | `8.8.8.8` |
 
