@@ -36,9 +36,15 @@ Wait until it says **Successfully installed**, then **close** the PowerShell win
 
 ---
 
-### Step 3: Download the Script
+### Step 3: Move to Your User Folder and Download the Script
 
-Copy and paste this single line into PowerShell and press **Enter**:
+When you open PowerShell as Administrator, it starts inside `C:\Windows\System32`—a protected Windows system folder where saving files fails with **Permission denied**. Switch to your personal user folder first:
+
+```powershell
+cd ~
+```
+
+Now copy and paste this line to download the script and press **Enter**:
 
 ```powershell
 curl.exe -L https://raw.githubusercontent.com/Baltazaras-dev/win-nic-settings-changer/main/win_nic_changer.py -o win_nic_changer.py
@@ -47,6 +53,8 @@ curl.exe -L https://raw.githubusercontent.com/Baltazaras-dev/win-nic-settings-ch
 ---
 
 ### Step 4: Run the Script
+
+*(If you closed and reopened PowerShell as Administrator, run `cd ~` first to return to your user folder.)*
 
 Type this and press **Enter**:
 
@@ -94,5 +102,7 @@ When it finishes, it automatically prints your new network configuration so you 
 
 - **Internet stopped working after entering a static IP?**
   Run `python win_nic_changer.py` again, type the same adapter name (e.g. `Ethernet` or `Wi-Fi`), and type **`dhcp`**. That immediately resets everything back to automatic.
+- **Getting `Permission denied` when downloading, or `can't open file` when running?**
+  Opening PowerShell as Administrator puts you in `C:\Windows\System32`, which blocks saving files (especially on managed/school PCs). Run `cd ~` to switch to your user home folder (`C:\Users\<YourName>`), then download and run the script from there.
 - **Getting "Access is denied" or "The requested operation requires elevation"?**
   You need Administrator rights to change network settings. Close the window and repeat **Step 1** using **Run as administrator**.
